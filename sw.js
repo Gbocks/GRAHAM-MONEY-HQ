@@ -1,6 +1,6 @@
 // Money HQ service worker: lets the app open and work offline.
 // When you change any file, raise CACHE (e.g. mhq-v2) so phones pick up the new version.
-const CACHE = 'mhq-v1';
+const CACHE = 'mhq-v2';
 const FILES = ['./', 'index.html', 'app.js', 'config.js', 'manifest.webmanifest',
   'lib/firebase-app.js', 'lib/firebase-auth.js', 'lib/firebase-firestore.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
