@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Graham's Money HQ</title>
+<meta name="theme-color" content="#0f5132">
+<meta name="description" content="Graham's pocket money, budget, subscriptions and savings.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Money HQ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f5f1,#0d1412);--ink:light-dark(#14201b,#e8efe9);--mut:light-dark(#56665e,#9fb0a7);--card:light-dark(#fff,#16201c);--line:light-dark(#dde3dc,#26332d);--field:light-dark(#0f5132,#0a3322);--acc:light-dark(#e8461f,#ff7a5c);--blue:light-dark(#1d4ed8,#86a8ff);--good:light-dark(#15803d,#4ade80);--warn:light-dark(#b45309,#fbbf24)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Segoe UI',Roboto,system-ui,-apple-system,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Segoe UI',Roboto,system-ui,-apple-system,sans-serif;font-weight:800;line-height:1.1;margin:0}
+h2{font-size:clamp(24px,4vw,32px);margin-bottom:6px}h3{font-size:19px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,28px)}
+button,input,select{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}button.ok{background:var(--good);border-color:var(--good);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}button.armed{background:var(--warn);border-color:var(--warn);color:#111}
+input,select{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.mut{color:var(--mut)}.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--line)}
+.chip.good{background:color-mix(in srgb,var(--good) 20%,transparent);color:var(--good)}.chip.warn{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}.chip.bad{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+.bar{height:14px;border-radius:99px;background:var(--line);overflow:hidden;display:flex}.bar i{display:block;height:100%}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.f{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));align-items:end}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--field);color:#fff;padding:calc(22px + env(safe-area-inset-top)) 0 26px}
+header h1{font-size:clamp(32px,6vw,52px);font-weight:800;letter-spacing:-.5px}
+.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.who{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.who button{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.tiles{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));margin-top:20px}
+.tile{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);border-radius:16px;padding:16px}
+.tile b{display:block;font:800 clamp(28px,4.4vw,40px)/1.05 'Segoe UI',Roboto,system-ui,sans-serif;margin:4px 0}
+.tile span{font-size:14px;opacity:.85}
+.tile.hot{background:#ff5a36;border-color:#ff5a36}
+.cap{margin-top:14px}.cap .bar{background:rgba(255,255,255,.18);height:16px}.cap .bar i{background:#ff8a6b}
+#pinbox{display:none;gap:8px;align-items:center}#pinbox input{width:120px;background:#fff;color:#111}
+#status{font-size:14px;opacity:.9;margin-top:6px}
+</style>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <div><h1>Graham's Money HQ</h1><div id="sub" class="small" style="opacity:.85">Earn it · plan it · save it</div></div>
+   <div class="who"><span id="rolechip" class="chip" style="background:rgba(255,255,255,.18);color:#fff">Connecting…</span><button id="modebtn" hidden></button><button id="installbtn" hidden>Install app</button><button id="signout" hidden>Sign out</button>
+    <div id="pinbox"><input id="pinin" type="password" inputmode="numeric" placeholder="Parent PIN" aria-label="Parent PIN"><button id="pinok">Unlock</button></div></div>
+  </div>
+  <div class="tiles">
+   <div class="tile"><span>Wallet (cash, with Dad)</span><b id="t-wallet">–</b><span>Use it for PSN vouchers</span></div>
+   <div class="tile"><span>Savings</span><b id="t-sav">–</b><span id="t-savnote">Earns 10% a month</span></div>
+   <div class="tile"><span>PSN wallet</span><b id="t-psn">–</b><span>Pays subscriptions and V-Bucks</span></div>
+   <div class="tile hot"><span id="t-earnlbl">Earned this month</span><b id="t-earn">–</b><span id="t-earnnote">Paid on the 1st</span></div>
+  </div>
+  <div class="cap"><div class="row small" style="justify-content:space-between"><span id="capl">Monthly earnings cap</span><span id="capr"></span></div><div class="bar"><i id="capbar" style="width:0"></i></div></div>
+  <div id="status"></div><div id="demo" hidden style="margin-top:10px;background:#ff5a36;color:#fff;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600">Demo mode: data is saved only in this browser. Follow SETUP.md to connect Firebase and sync across devices.</div>
+ </div>
+</header>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto}
+nav a{flex:none;padding:14px 14px;color:var(--mut);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;min-height:44px}
+nav a.on{color:var(--ink);border-color:var(--acc)}
+nav a em{font-style:normal;background:var(--acc);color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-left:4px}
+main{padding:26px 0 60px}.view{display:none}.view.on{display:block}
+.sec{margin-top:22px}
+</style>
+<nav><div class="wrap" id="nav">
+ <a href="#tasks" data-v="tasks">Tasks</a><a href="#budget" data-v="budget">Budget</a><a href="#subs" data-v="subs">Subs &amp; PSN</a><a href="#savings" data-v="savings">Savings</a><a href="#history" data-v="history">History</a><a href="#learn" data-v="learn">Learn</a><a href="#dad" data-v="dad" id="navdad" hidden>Dad</a>
+</div></nav>
+
+<style>
+#login{position:fixed;inset:0;z-index:30;background:var(--field);color:#fff;display:none;align-items:center;justify-content:center;padding:20px}
+#login .box{background:var(--card);color:var(--ink);border-radius:20px;padding:26px;width:min(420px,100%)}
+#login h2{margin-bottom:4px}#login .f{grid-template-columns:1fr}
+</style>
+<section id="login" aria-label="Sign in"><div class="box">
+ <img src="icons/icon-192.png" alt="" width="64" height="64" style="border-radius:14px">
+ <h2 style="margin-top:12px">Money HQ</h2><p class="mut small">Sign in with the email and password Dad set up for you.</p>
+ <form id="loginform" class="f"><div><label for="li-email">Email</label><input id="li-email" type="email" autocomplete="username" required></div>
+ <div><label for="li-pass">Password</label><input id="li-pass" type="password" autocomplete="current-password" required></div>
+ <button class="pri" type="submit">Sign in</button><button type="button" id="li-forgot">Forgot password</button></form>
+ <p id="li-msg" class="small" style="color:var(--acc);margin-top:10px"></p></div></section>
+<main class="wrap">
+
+<style>
+.task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.task:first-of-type{border-top:0}
+.task .v{font:700 20px 'Segoe UI',Roboto,system-ui,sans-serif;color:var(--good)}
+.task .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+</style>
+<section class="view" id="v-tasks">
+ <h2>Tasks pay the bills</h2>
+ <p class="mut">Every task has a Rand value. Tick it off, Dad approves it, and it's paid into your wallet on the 1st of next month. You can earn up to the monthly cap, and nothing is paid for tasks you didn't do.</p>
+ <div class="row card" style="margin-top:14px"><div style="flex:1 1 220px"><label for="logday">Logging tasks for</label><select id="logday"></select></div><div id="tasksum" style="flex:2 1 260px"></div></div>
+ <div class="grid sec" id="tasklist"></div>
+ <div class="sec card"><h3>My recent claims</h3><div id="myclaims" class="small"></div></div>
+</section>
+
+<section class="view" id="v-budget">
+ <h2 id="b-title">This month's plan</h2>
+ <p class="mut">Plan first, spend second. Make your plan at the start of the month, then compare it with what actually happened at the money meeting.</p>
+ <div class="card sec"><div id="b-bar"></div></div>
+ <div class="grid sec">
+  <div class="card"><h3>My plan</h3><p class="small mut">Subscriptions are filled in from your active subs. You choose the rest.</p>
+   <div class="f"><div><label for="p-save">Save this month (R)</label><input id="p-save" type="number" min="0" step="10" inputmode="decimal"></div><div><label for="p-extra">Extras: V-Bucks, passes (R)</label><input id="p-extra" type="number" min="0" step="10" inputmode="decimal"></div><div><button class="pri" data-act="saveplan" style="width:100%">Save plan</button></div></div>
+   <div id="b-check" class="small" style="margin-top:12px"></div></div>
+  <div class="card"><h3>Plan vs actual</h3><div id="b-actual" class="small"></div></div>
+ </div>
+ <div class="card sec"><h3>Due in the next 30 days</h3><div id="b-due" class="small"></div></div>
+</section>
+
+<style>
+.sub{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;padding:14px 0;border-top:1px solid var(--line)}
+.sub:first-child{border-top:0}.sub .c{font:700 20px 'Segoe UI',Roboto,system-ui,sans-serif;text-align:right}
+</style>
+<section class="view" id="v-subs">
+ <h2>Subscriptions and the PSN wallet</h2>
+ <p class="mut">Subscriptions renew automatically, whether you play or not. Keep only the ones you really use. Money moves like this: <b>wallet → voucher (Dad buys it on Pregamer) → PSN wallet → games</b>.</p>
+ <div class="grid sec">
+  <div class="card"><h3>My subscriptions</h3><div id="sublist"></div></div>
+  <div class="card"><h3>Load the PSN wallet</h3><p class="small mut">Ask Dad for a voucher. When he buys it and you load the code, the money moves from your wallet to your PSN wallet. Match the amounts Pregamer sells.</p>
+   <div class="row" id="vpresets"></div>
+   <div class="f" style="margin-top:10px"><div><label for="v-amt">Amount (R)</label><input id="v-amt" type="number" min="1" step="1" inputmode="decimal"></div><div><label for="v-note">What it's for</label><input id="v-note" maxlength="80" placeholder="GTA+ renewal"></div><div><button class="pri" data-act="vreq" style="width:100%">Ask for voucher</button></div></div>
+   <div id="vlist" class="small" style="margin-top:12px"></div></div>
+ </div>
+ <div class="grid sec">
+  <div class="card"><h3>Log a one-off purchase</h3><p class="small mut">V-Bucks, battle passes, Robux and so on.</p>
+   <div class="f"><div><label for="o-name">What</label><input id="o-name" maxlength="60" placeholder="1,000 V-Bucks"></div><div><label for="o-amt">Amount (R)</label><input id="o-amt" type="number" min="0.01" step="0.01" inputmode="decimal"></div><div><label for="o-from">Paid from</label><select id="o-from"><option value="psn">PSN wallet</option><option value="wallet">Wallet</option></select></div><div><button class="pri" data-act="oneoff" style="width:100%">Log purchase</button></div></div></div>
+  <div class="card" id="subform"><h3 id="subformh">Add a subscription</h3>
+   <div class="f"><div><label for="s-name">Name</label><input id="s-name" maxlength="60"></div><div><label for="s-cost">Cost (R)</label><input id="s-cost" type="number" min="0" step="0.01" inputmode="decimal"></div><div><label for="s-cyc">Renews</label><select id="s-cyc"><option value="monthly">Monthly</option><option value="2-monthly">Every 2 months</option><option value="yearly">Yearly</option></select></div><div><label for="s-next">Next payment</label><input id="s-next" type="date"></div><div><label for="s-payer">Who pays</label><select id="s-payer"><option value="graham">Graham</option><option value="dad">Dad</option></select></div><div class="row"><button data-act="addsub" id="addsubbtn" style="flex:1">Add</button><button data-act="canceledit" id="canceledit" hidden>Cancel</button></div></div></div>
+ </div>
+</section>
+
+<style>
+.proj{display:flex;align-items:flex-end;gap:4px;height:180px;padding-top:10px}
+.proj div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%;font-size:11px;color:var(--mut)}
+.proj i{display:block;width:100%;border-radius:6px 6px 0 0;background:var(--good)}.proj i.int{background:var(--acc);border-radius:0}
+</style>
+<section class="view" id="v-savings">
+ <h2>Savings that grow</h2>
+ <p class="mut" id="sv-rule">Money that sits in savings for the whole month earns interest from Dad. It's worked out on the <b>lowest</b> balance during the month, so a withdrawal mid-month shrinks the reward.</p>
+ <div class="grid sec">
+  <div class="card"><h3>This month</h3><div id="sv-now"></div></div>
+  <div class="card"><h3>Move money</h3>
+   <div class="f"><div><label for="m-amt">Amount (R)</label><input id="m-amt" type="number" min="0.01" step="0.01" inputmode="decimal"></div><div><button class="ok" data-act="tosav" style="width:100%">Wallet → Savings</button></div><div><button data-act="fromsav" data-confirm="1" style="width:100%">Savings → Wallet</button></div></div>
+   <p class="small mut" style="margin-top:10px">Taking money out lowers this month's interest. You'll be asked to tap twice.</p></div>
+  <div class="card"><h3>Saving goal</h3><div id="sv-goal"></div>
+   <div class="f" style="margin-top:10px"><div><label for="g-name">Goal</label><input id="g-name" maxlength="60" placeholder="New controller"></div><div><label for="g-target">Target (R)</label><input id="g-target" type="number" min="0" step="10" inputmode="decimal"></div><div><button data-act="savegoal" style="width:100%">Save goal</button></div></div></div>
+ </div>
+ <div class="card sec"><h3>What if I keep saving?</h3>
+  <div class="f" style="max-width:520px"><div><label for="pj-dep">Add each month (R)</label><input id="pj-dep" type="number" min="0" step="10" value="200" inputmode="decimal"></div><div><label for="pj-m">Months</label><select id="pj-m"><option>6</option><option selected>12</option><option>24</option></select></div></div>
+  <div class="proj" id="pj"></div><div id="pj-sum" class="small" style="margin-top:10px"></div></div>
+</section>
+
+<section class="view" id="v-history">
+ <h2>Every Rand, in order</h2>
+ <p class="mut">Everything that came in, moved or went out.</p>
+ <div class="card sec scroll"><table class="stack" style="width:100%;border-collapse:collapse"><thead><tr><th align="left">Date</th><th align="left">What</th><th align="left">Money moved</th><th align="right">Amount</th></tr></thead><tbody id="hist"></tbody></table></div>
+</section>
+
+<style>
+.lesson h3{color:var(--acc);margin-bottom:6px}
+</style>
+<section class="view" id="v-learn">
+ <div class="card" id="installhelp" style="margin-bottom:22px"><h3>Put Money HQ on your home screen</h3><p class="small"><b>Android / Windows (Chrome or Edge):</b> tap <b>Install app</b> at the top, or use the browser menu, then "Install" or "Add to Home screen".<br><b>iPhone / iPad:</b> open this page in Safari, tap the Share button, then <b>Add to Home Screen</b>.</p></div>
+ <h2>Money lessons</h2>
+ <p class="mut">Short ideas to talk through at the monthly money meeting.</p>
+ <div class="grid sec">
+  <div class="card lesson"><h3>1. Subscriptions creep</h3><p>A subscription costs money every month, whether you play or not. Before each renewal, ask yourself: did I play this in the last two weeks? If not, pause it. You can rejoin later.</p></div>
+  <div class="card lesson"><h3>2. Pay yourself first</h3><p>On payday, move your savings across <b>before</b> you buy anything. Whatever is left is your spending money. People who save "whatever is left over" usually save nothing.</p></div>
+  <div class="card lesson"><h3>3. Interest on interest</h3><p>R500 at 10% becomes R550. Next month you earn 10% on R550, not R500, so you get R55. That snowball is called compound interest, and it's the main reason to start early.</p></div>
+  <div class="card lesson"><h3>4. Why there's a cap</h3><p>Real banks pay a few percent a <b>year</b>, not 10% a month. Dad's rate is a training bonus, and the cap keeps it fair. Once your savings pass the point where the cap kicks in, the extra money earns nothing more here. That's the moment to learn about investing with Dad.</p></div>
+  <div class="card lesson"><h3>5. Plan vs actual</h3><p>A budget is a guess about the future. At the end of the month, compare the plan with what really happened. Where you overspent shows you what to change next month.</p></div>
+  <div class="card lesson"><h3>6. Store wallets lock money in</h3><p>Money left on a PSN voucher stays in the PSN wallet. It's still yours, but you can only spend it on PlayStation. Only load what you plan to spend.</p></div>
+ </div>
+</section>
+
+<style>
+.q{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 0;border-top:1px solid var(--line);align-items:center}.q:first-child{border-top:0}
+.ted{display:grid;gap:8px;grid-template-columns:minmax(0,2.4fr) minmax(0,1fr) minmax(0,1.3fr) minmax(0,.8fr) auto;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+@media(max-width:700px){.ted{grid-template-columns:1fr 1fr}.ted>:first-child{grid-column:1/-1}}
+</style>
+<section class="view" id="v-dad">
+ <h2>Dad's desk</h2>
+ <div id="d-starter"></div>
+ <div class="grid sec">
+  <div class="card"><h3>Tasks to approve</h3><div id="d-claims" class="small"></div></div>
+  <div class="card"><h3>Voucher requests</h3><div id="d-vouch" class="small"></div></div>
+ </div>
+ <div class="card sec"><h3>Payday</h3><div id="d-pay"></div></div>
+ <div class="card sec"><h3>Task list and values</h3><div id="d-tsum" class="small mut"></div><div id="d-tasks" data-guard="1"></div>
+  <div class="ted"><input id="nt-name" placeholder="New task" maxlength="80" aria-label="New task name"><input id="nt-val" type="number" min="0" step="1" placeholder="R" aria-label="Value"><select id="nt-cad" aria-label="How often"><option value="daily">Daily</option><option value="weekday">School days</option><option value="weekly">Weekly</option><option value="monthly">Monthly</option></select><input id="nt-per" type="number" min="1" step="1" placeholder="Max/mo" aria-label="Max per month"><button data-act="addtask">Add</button></div></div>
+ <div class="grid sec">
+  <div class="card"><h3>Rules</h3><div class="f"><div><label for="st-cap">Monthly earnings cap (R)</label><input id="st-cap" type="number" min="0" step="50"></div><div><label for="st-rate">Interest % per month</label><input id="st-rate" type="number" min="0" max="100" step="0.5"></div><div><label for="st-icap">Interest cap (R/month)</label><input id="st-icap" type="number" min="0" step="10"></div><div><button class="pri" data-act="saverules" style="width:100%">Save rules</button></div></div></div>
+  <div class="card"><h3>Gift, opening balance or deduction</h3><div class="f"><div><label for="ad-acc">Account</label><select id="ad-acc"><option value="wallet">Wallet</option><option value="savings">Savings</option><option value="psn">PSN wallet</option></select></div><div><label for="ad-dir">Type</label><select id="ad-dir"><option value="add">Add money</option><option value="sub">Take money off</option></select></div><div><label for="ad-amt">Amount (R)</label><input id="ad-amt" type="number" min="0.01" step="0.01"></div><div><label for="ad-note">Note</label><input id="ad-note" maxlength="80" placeholder="Opening balance"></div><div><button data-act="adjust" style="width:100%">Record</button></div></div></div>
+  <div class="card"><h3>Handing over your device</h3><p class="small mut">On a shared device signed in as you, "Hand over to Graham" switches to his view. Set a PIN so only you can switch back. On his own devices he signs in with his own account.</p><div class="f"><div><label for="pin-set">Parent PIN (4–8 digits)</label><input id="pin-set" type="password" inputmode="numeric" maxlength="8"></div><div><button data-act="setpin" style="width:100%">Save PIN</button></div></div></div>
+ </div>
+</section>
+</main>
+
+<style>
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;max-width:min(92vw,520px);display:none;z-index:20}
+td,th{padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}th{border-top:0;font-size:14px;color:var(--mut)}
+</style>
+<div id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,42 @@
+rules_version = '2';
+// Money HQ security rules. Paste into Firebase > Firestore Database > Rules (SETUP.md, step 6).
+// Replace DAD_UID and GRAHAM_UID with the two User UIDs from Firebase > Authentication > Users.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isDad()    { return request.auth != null && request.auth.uid == 'DAD_UID'; }
+    function isGraham() { return request.auth != null && request.auth.uid == 'GRAHAM_UID'; }
+    function family()   { return isDad() || isGraham(); }
+    function goodAmount() { return request.resource.data.amount is number && request.resource.data.amount > 0; }
+
+    // Money is only ever created by Dad: rules, tasks, payments, interest, vouchers, payday.
+    match /settings/{id} { allow read: if family(); allow write: if isDad(); }
+    match /tasks/{id}    { allow read: if family(); allow write: if isDad(); }
+    match /ledger/{id}   { allow read: if family(); allow write: if isDad(); }
+    match /months/{id}   { allow read: if family(); allow write: if isDad(); }
+    match /private/{id}  { allow read, write: if isDad(); }
+
+    // Graham logs tasks; only Dad approves or rejects. Graham may undo a claim still waiting.
+    match /claims/{id} {
+      allow read: if family();
+      allow create: if family() && request.resource.data.status == 'pending';
+      allow update: if isDad();
+      allow delete: if isDad() || (isGraham() && resource.data.status == 'pending');
+    }
+    // Voucher requests: Graham asks, Dad marks them loaded or declined.
+    match /requests/{id} {
+      allow read: if family();
+      allow create: if family() && request.resource.data.status == 'pending' && goodAmount();
+      allow update: if isDad();
+      allow delete: if isDad() || (isGraham() && resource.data.status == 'pending');
+    }
+    // Graham's own money moves (transfers, purchases) can be added but not edited or removed.
+    match /moves/{id} {
+      allow read: if family();
+      allow create: if family() && goodAmount();
+      allow update, delete: if isDad();
+    }
+    // Graham manages his own subscriptions and plans.
+    match /subs/{id}  { allow read, write: if family(); }
+    match /plans/{id} { allow read, write: if family(); }
+  }
+}
